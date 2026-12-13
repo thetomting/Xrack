@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>关注档案库 · 本地 X 归档系统</title>
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>
+      <span>关注档案库</span>
+      <span class="pill" id="profCountBadge">0 人</span>
+    </h2>
+    <div class="btn-row" style="margin-bottom:12px;">
+      <a href="/" class="btn" style="text-align:center;text-decoration:none;">← 返回时间线</a>
+      <a href="/manage" class="btn" style="text-align:center;text-decoration:none;">⚙️ 账号管理</a>
+    </div>
+
+    <div class="card-box" id="profStats">加载中...</div>
+
+    <div class="card-box">
+      <h3>
+        <span>导入 X 关注列表</span>
+        <span class="pill" id="syncBadge">空闲</span>
+      </h3>
+      <input type="text" id="inpFollowingUser" placeholder="输入 @用户名 或 https://x.com/用户名/following" />
+      <button class="btn warn" id="btnImportFollowing" style="width:100%;margin-bottom:8px;">导入 / 更新全部关注</button>
+      <div style="font-size:11px;color:var(--muted);">说明：仅抓取关注列表的基础资料与简介，不下载推文和媒体。</div>
+    </div>
+
+    <div class="card-box">
+      <h3><span>跟进与刷新资料</span></h3>
+      <div class="btn-row" style="margin-bottom:6px;">
+        <button class="btn primary" id="btnRefreshFollowing">刷新关注中资料</button>
+        <button class="btn" id="btnRefreshAll">刷新全部档案</button>
+      </div>
+      <button class="btn" id="btnSyncLocal" style="width:100%;margin-bottom:8px;display:none;">从本地 content/ 回溯同步</button>
+      <textarea id="inpProfileFetch" rows="2" placeholder="获取指定账号名片（支持批量，不下载媒体）"></textarea>
+      <button class="btn" id="btnFetchProfiles" style="width:100%;">仅抓指定名片</button>
+      <div class="status-line" id="syncStatusText">就绪</div>
+      <div style="margin-top:6px;">
+        <a href="javascript:void(0)" id="toggleLogs" style="color:var(--accent);text-decoration:none;font-size:11px;">查看/隐藏同步日志</a>
+      </div>
+      <pre class="log-box" id="syncLogs"></pre>
+    </div>
+  </aside>
+
+  <main class="center">
+    <div class="topbar">
+      <div class="title-row">
+        <div class="title">关注账号与关系档案（历史留存）</div>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="profSearch" placeholder="搜索昵称 / @用户名 / 曾用名 / 简介 / 关联账号 / 备注..." />
+        <select id="profSort">
+          <option value="default">默认排序</option>
+          <option value="followers">粉丝最多</option>
+          <option value="changed">最近变更优先</option>
+        </select>
+      </div>
+      <div class="nav-tabs" id="profTabs">
+        <button class="nav-tab active" data-filter="all">全部</button>
+        <button class="nav-tab" data-filter="following">关注中</button>
+        <button class="nav-tab" data-filter="archived">已归档媒体</button>
+        <button class="nav-tab" data-filter="changed">有历史变更</button>
+      </div>
+      <div class="profiles-toolbar-row" style="padding:8px 0 10px;border-top:1px solid var(--border);">
+        <span id="selCountText" style="font-size:12px;color:var(--muted);">已选 0 人</span>
+        <button class="btn" style="flex:0 0 auto;" onclick="selectAllVisible()">全选当前</button>
+        <button class="btn" style="flex:0 0 auto;" onclick="clearSelection()">清空</button>
+        <button class="btn" style="flex:0 0 auto;" onclick="batchRefreshSelected()">刷新选中资料</button>
+        <button class="btn primary" style="flex:0 0 auto;" onclick="batchFetchSelected(false)">抓取选中(增量)</button>
+        <button class="btn warn" style="flex:0 0 auto;" onclick="batchFetchSelected(true)">拉取选中(全部)</button>
+      </div>
+    </div>
+    <div id="profList"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/static/profiles.js"></script>
+</body>
+</html>

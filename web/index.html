@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>本地推文 / 回复 / 媒体归档系统</title>
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>
+      <span>本地归档系统</span>
+      <span class="pill" id="userCountBadge">0 账号</span>
+    </h2>
+    <div class="btn-row" style="margin-bottom:12px;">
+      <a href="/profiles" class="btn primary" style="text-align:center;text-decoration:none;">👥 关注档案库</a>
+      <a href="/manage" class="btn" style="text-align:center;text-decoration:none;">⚙️ 账号管理</a>
+    </div>
+    <label for="userSel">切换主账号</label>
+    <select id="userSel"></select>
+    <div class="card-box" id="stats">加载中...</div>
+
+    <div class="card-box">
+      <h3>
+        <span>批量抓取与续传</span>
+        <span id="syncBadge" class="pill">空闲</span>
+      </h3>
+      <textarea id="fetchInput" rows="3" placeholder="输入用户名或链接（支持多行 / 逗号 / 空格批量）"></textarea>
+      <label class="check-row">
+        <input type="checkbox" id="chkFullScan" />
+        <span>全量回溯（不勾选则仅抓最新，命中旧归档即停）</span>
+      </label>
+      <div class="btn-row" style="margin-bottom:6px;">
+        <button class="btn primary" id="btnFetch">批量抓取</button>
+        <button class="btn warn" id="btnResume" disabled>继续上次</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:6px;">
+        <button class="btn" id="btnSyncAll">同步全部</button>
+        <button class="btn" id="btnOrganize">整理目录</button>
+      </div>
+      <details style="margin-top:6px;">
+        <summary style="cursor:pointer;color:var(--accent);font-size:11px;">勾选同步列表中的指定账号</summary>
+        <div id="targetChecklist" style="max-height:150px;overflow-y:auto;margin:6px 0;padding:6px;background:#080a0c;border:1px solid var(--border);border-radius:8px;"></div>
+        <div class="btn-row">
+          <button class="btn" id="btnToggleTargets">全选/反选</button>
+          <button class="btn primary" id="btnSyncSelected">同步选中</button>
+        </div>
+      </details>
+      <div class="status-line" id="syncStatusText">就绪</div>
+      <div style="margin-top:6px;">
+        <a href="javascript:void(0)" id="toggleLogs" style="color:var(--accent);text-decoration:none;font-size:11px;">查看/隐藏同步日志</a>
+      </div>
+      <pre class="log-box" id="syncLogs"></pre>
+    </div>
+
+    <div class="card-box">
+      <h3>
+        <span>Token / Cookie 管理</span>
+        <span id="tokenBadge" class="pill">检查中</span>
+      </h3>
+      <div id="tokenInfo" style="margin-bottom:6px;">-</div>
+      <a href="javascript:void(0)" id="toggleTokenEdit" style="color:var(--accent);text-decoration:none;font-size:11px;">更新 auth_token / ct0</a>
+      <div id="tokenForm" style="display:none;margin-top:8px;">
+        <input type="password" id="inpAuthToken" placeholder="新的 auth_token" />
+        <input type="password" id="inpCt0" placeholder="新的 ct0" />
+        <button class="btn primary" id="btnSaveToken" style="width:100%;">保存 Token</button>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <h3>
+        <span>智能定时跟踪</span>
+        <span id="schedBadge" class="pill">检查中</span>
+      </h3>
+      <div id="schedDesc" style="margin-bottom:4px;">-</div>
+      <div id="schedCountdown" style="margin-bottom:8px;color:var(--accent);font-weight:600;">倒计时: -</div>
+      <select id="schedMode">
+        <option value="smart">智能跟踪（按发帖频率自动分配）</option>
+        <option value="custom">自定义固定间隔（小时）</option>
+        <option value="daily">每天固定时间</option>
+      </select>
+      <div id="schedCustomBox" style="display:none;margin-bottom:6px;">
+        <input type="text" id="schedCustomHours" value="6" placeholder="间隔小时数（如 0.5 / 2 / 6）" />
+      </div>
+      <div id="schedDailyBox" style="display:none;margin-bottom:6px;">
+        <input type="text" id="schedDailyTime" value="03:00" placeholder="每天时间 HH:MM（如 03:00）" />
+      </div>
+      <details style="margin-bottom:8px;">
+        <summary style="cursor:pointer;color:var(--accent);font-size:11px;">本次跟踪账号与频率倒计时</summary>
+        <div id="schedUserList" style="max-height:160px;overflow-y:auto;margin-top:6px;padding:6px;background:#080a0c;border:1px solid var(--border);border-radius:8px;"></div>
+      </details>
+      <div class="btn-row" style="margin-bottom:6px;">
+        <button class="btn primary" id="btnSchedEnable">启用定时</button>
+        <button class="btn danger" id="btnSchedDisable">停用</button>
+      </div>
+      <button class="btn" id="btnSchedRunDue" style="width:100%;">立即执行到期任务</button>
+    </div>
+  </aside>
+
+  <main class="center">
+    <div class="topbar">
+      <div class="title-row">
+        <button class="back-btn" id="backBtn" style="display:none;">← 返回列表</button>
+        <div class="title" id="topTitle">@...</div>
+      </div>
+      <div class="filter-bar" id="filterBar">
+        <input type="text" id="searchInput" placeholder="搜索推文内容 / @用户名..." />
+        <select id="sortSel">
+          <option value="desc">最新优先</option>
+          <option value="asc">最早优先</option>
+        </select>
+      </div>
+      <div class="nav-tabs" id="navTabs">
+        <button class="nav-tab active" data-view="tweets">推文</button>
+        <button class="nav-tab" data-view="replies">回复</button>
+        <button class="nav-tab" data-view="media">媒体</button>
+      </div>
+    </div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lb-nav lb-prev" id="lbPrev" onclick="event.stopPropagation();stepLightbox(-1)">‹</button>
+  <img id="lbImg" alt="大图" onclick="event.stopPropagation()" />
+  <button class="lb-nav lb-next" id="lbNext" onclick="event.stopPropagation();stepLightbox(1)">›</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

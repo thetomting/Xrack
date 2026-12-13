@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>账号与记忆管理 · 本地 X 归档系统</title>
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>
+      <span>账号管理</span>
+      <span class="pill" id="mgrCountBadge">0 账号</span>
+    </h2>
+    <div class="btn-row" style="margin-bottom:12px;">
+      <a href="/" class="btn" style="text-align:center;text-decoration:none;">← 返回时间线</a>
+      <a href="/profiles" class="btn primary" style="text-align:center;text-decoration:none;">👥 关注档案库</a>
+    </div>
+
+    <div class="card-box" id="mgrStats">加载中...</div>
+
+    <div class="card-box">
+      <h3><span>删除选项（全部记录与记忆）</span></h3>
+      <label class="check-row">
+        <input type="checkbox" id="chkDeleteFiles" />
+        <span>同时删除本地 <code>./content/&lt;账号&gt;</code> 文件夹与 <code>archive.sqlite3</code> 下载记忆</span>
+      </label>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">
+        说明：不勾选时，仅从更新列表（archive_targets.json）、断点续传记忆（sync_state.json）与关注档案（profiles.json）中移除，保留本地已下载文件。
+      </div>
+      <button class="btn danger" id="btnBatchDelete" style="width:100%;">删除选中账号</button>
+    </div>
+  </aside>
+
+  <main class="center">
+    <div class="topbar">
+      <div class="title-row">
+        <div class="title">已登记账号与本地归档管理</div>
+      </div>
+      <div class="filter-bar" style="padding-bottom:10px;">
+        <input type="text" id="mgrSearch" placeholder="搜索账号名..." />
+        <button class="btn" style="flex:0 0 auto;" onclick="toggleSelectAll()">全选/反选</button>
+      </div>
+    </div>
+    <div id="mgrList"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/static/manage.js"></script>
+</body>
+</html>

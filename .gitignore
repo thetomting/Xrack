@@ -1,0 +1,25 @@
+# 个人凭证与 Cookie
+tokens.json
+cookies.txt
+
+# 个人运行数据与列表记忆
+archive_targets.json
+profiles.json
+schedule_config.json
+sync_state.json
+archive.sqlite3*
+.sync.lock
+
+# 下载内容与日志
+content/
+logs/
+following_*.json
+following_*_users.txt
+talkwithgemini.md
+test_following.py
+
+# Python / macOS
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

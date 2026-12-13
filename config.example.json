@@ -1,0 +1,43 @@
+{
+    "extractor": {
+        "base-directory": "./content",
+        "archive": "./archive.sqlite3",
+        "twitter": {
+            "cookies": {
+                "auth_token": "",
+                "ct0": ""
+            },
+            "include": ["with-replies", "timeline", "media"],
+            "retweets": false,
+            "replies": true,
+            "quoted": true,
+            "text-tweets": true,
+            "videos": "ytdl",
+            "cards": true,
+            "size": ["orig", "4096x4096", "large"],
+            "sleep-request": [2.0, 4.0],
+            "ratelimit": "wait",
+            "directory": ["{author[name]}"],
+            "filename": "{date:%Y-%m-%d_%H-%M-%S}_{tweet_id}_{num}.{extension}",
+            "postprocessors": [
+                {
+                    "name": "metadata",
+                    "event": "post",
+                    "mode": "json",
+                    "filename": "{date:%Y-%m-%d_%H-%M-%S}_{tweet_id}.json"
+                },
+                {
+                    "name": "metadata",
+                    "event": "post",
+                    "mode": "custom",
+                    "content-format": "{date:%Y-%m-%d %H:%M:%S} | @{author[name]} | tweet_id:{tweet_id} | reply_to:{reply_to}\n{content}\n",
+                    "filename": "{date:%Y-%m-%d_%H-%M-%S}_{tweet_id}.txt"
+                }
+            ]
+        },
+        "ytdl": {
+            "enabled": true,
+            "format": "bestvideo+bestaudio/best"
+        }
+    }
+}
